@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Append timestamped developer notes to a daily Markdown file."""
+import argparse
+from datetime import datetime
+import os
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Example: dlog Fixed login timeout")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--get-dir", action="store_true", help="print log directory (default ~/.dlog)")
+    options.add_argument("--set-dir", type=Path, metavar="DIR", help="choose a directory for future entries")
+    parser.add_argument("comment", nargs=argparse.REMAINDER, help="note to append")
+    args = parser.parse_args()
+    words = args.comment
+    if words[:1] == ["--"]:
+        words = words[1:]
+    note = " ".join(words).strip()
+    if words and (args.get_dir or args.set_dir):
+        parser.error("use directory options separately from comments")
+
+    os.umask(0o077)
+    config = Path.home() / ".config/dlog/directory"
+    if args.set_dir:
+        directory = args.set_dir.expanduser().resolve()
+        directory.mkdir(parents=True, exist_ok=True)
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_text(str(directory), encoding="utf-8")
+    else:
+        try:
+            directory = Path(config.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            directory = Path.home() / ".dlog"
+
+    if args.get_dir or args.set_dir:
+        print(directory)
+        return
+    if not note:
+        parser.error("provide a non-empty comment")
+    directory.mkdir(parents=True, exist_ok=True)
+    now = datetime.now()
+    path = directory / f"{now:%Y-%m-%d}.md"
+    with path.open("a", encoding="utf-8") as log:
+        log.write(f"- {now:%H:%M:%S} {note}\n")
+    print(path)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, UnicodeError) as error:
+        raise SystemExit(f"dlog: {error}")
