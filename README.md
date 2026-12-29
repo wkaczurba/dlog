@@ -11,12 +11,12 @@ dlog 'Reviewed PR #42 and updated the docs'
 
 Requires Python 3.6+, Bash and GNU install. No Python packages are needed.
 
-Run `./install.sh` from the repository root. It installs or updates these files for your user account.
+Run `./install` or `./install.sh` from the repository root. It installs or updates these files for your user account.
 
 | Component | Location |
 | --- | --- |
 | Bash command | `~/.local/bin/dlog` |
-| Codex skill | `~/.codex/skills/dlog/SKILL.md` |
+| Codex skill | `$CODEX_HOME/skills/dlog/SKILL.md` (defaults to `~/.codex/skills/dlog/SKILL.md`) |
 | Claude Code skill | `~/.claude/skills/dlog/SKILL.md` |
 
 If Bash cannot find `dlog`, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.bashrc` and open a new terminal. To try the CLI without installing, run `./dlog --help`.
@@ -25,6 +25,8 @@ If Bash cannot find `dlog`, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.ba
 
 ```bash
 dlog --help
+dlog --show
+dlog --show-all
 dlog --get-dir
 dlog --set-dir "$HOME/Developer Notes"
 dlog -- '--verbose now shows the request ID'
@@ -39,6 +41,8 @@ By default, dlog appends to `~/.dlog/YYYY-MM-DD.md` and prints the file path. Fo
 - 09:15:32 Fixed login timeout
 - 11:42:10 Reviewed PR #42 and updated the docs
 ```
+
+Use `--show` for yesterday and today in local time or `--show-all` for every daily log in the configured directory. Both print entries oldest first under date headings and skip missing days.
 
 Read today's entries with `cat "$(dlog --get-dir)/$(date +%F).md"`.
 
